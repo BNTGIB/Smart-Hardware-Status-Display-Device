@@ -24,14 +24,14 @@ void setup() {
     pinMode(PIN_ALARM_BUZZER, OUTPUT);
     pinMode(PIN_HEARTBEAT_LED, OUTPUT);
 
-    attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_CLK), isr_encoder_rotate,  CHANGE);
-    attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_DT),  isr_encoder_rotate, CHANGE);
-    attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_SW), isr_encoder_press, FALLING);
-
     xQueueInputEvent   = xQueueCreate(10, sizeof(InputEvent_t));
     xMutexData         = xSemaphoreCreateMutex();
     xMutexSerial       = xSemaphoreCreateMutex();
     xSemaphoreOverheat = xSemaphoreCreateBinary();
+
+    attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_CLK), isr_encoder_rotate,  CHANGE);
+    attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_DT),  isr_encoder_rotate, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_SW), isr_encoder_press, FALLING);
 
     xTaskCreate(vTaskSensorSample, "SensorTask", 2048, NULL, 1, NULL);
     xTaskCreate(vTaskUIManager,     "UITask",     3072, NULL, 2, NULL);

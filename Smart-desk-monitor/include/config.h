@@ -7,7 +7,6 @@ constexpr uint8_t PIN_ENCODER_CLK = 5;
 constexpr uint8_t PIN_ENCODER_DT = 6;
 constexpr uint8_t PIN_ENCODER_SW = 7;
 
-constexpr uint8_t PIN_HEARTBEAT_LED = 1;
 constexpr uint8_t PIN_ALARM_LED = 3;
 constexpr uint8_t PIN_ALARM_BUZZER = 0;
 

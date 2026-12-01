@@ -13,8 +13,9 @@ void vPCTaskReciver(void *parameter){
     wifiMulti.addAP(WIFI_SSID_1, WIFI_PASS_1);
     wifiMulti.addAP(WIFI_SSID_2, WIFI_PASS_2);
 
-    // static bool udp_Started = false;
+    bool udp_Started = false;
     char packet_buff[32];
+    uint8_t timeout = 5;
 
     for(;;){
         if(wifiMulti.run() == WL_CONNECTED){
@@ -22,6 +23,7 @@ void vPCTaskReciver(void *parameter){
                 udp.begin(NetConfig::UDP_PORT);
                 MDNS.begin(NetConfig::MDNS_HOST);
                 udp_Started = true;
+                timeout = 5;
 
                 if (xSemaphoreTake(xMutexSerial, pdMS_TO_TICKS(20)) == pdTRUE) {
                     Serial.printf("[WIFI] Da ket noi! IP: %s | Host: %s.local:%d\n",
@@ -40,7 +42,7 @@ void vPCTaskReciver(void *parameter){
                 if(len>0){
                     packet_buff[len] = '\0'; // Kết thúc chuỗi chuẩn C
 
-                    int8_t rx_cpu = 0, rx_ram = 0, rx_gpu = 0;
+                    uint8_t rx_cpu = 0, rx_ram = 0, rx_gpu = 0;
                     float rx_gpu_temp = 0.0;
 
                     if(sscanf(packet_buff, "%hhu,%hhu,%hhu,%f", &rx_cpu, &rx_ram, &rx_gpu, &rx_gpu_temp) == 4){
@@ -54,10 +56,7 @@ void vPCTaskReciver(void *parameter){
                             xSemaphoreGive(xMutexData);
                         }
                         if (xSemaphoreTake(xMutexSerial, pdMS_TO_TICKS(20)) == pdTRUE) {
-                        Serial.printf("[WIFI] Da nhan goi tin! CPU: %hhu | RAM: %hhu| GPU:%hhu\n",
-                                  g_telemetry.cpu_usage = rx_cpu,
-                                    g_telemetry.ram_usage = rx_ram,
-                                    g_telemetry.gpu_usage = rx_gpu);
+                        Serial.printf("[WIFI] Da nhan goi tin! CPU: %hhu | RAM: %hhu| GPU:%hhu\n", rx_cpu, rx_ram, rx_gpu);
                         xSemaphoreGive(xMutexSerial);
                         }
                         /// .... báo động CPU/GPU
@@ -67,7 +66,9 @@ void vPCTaskReciver(void *parameter){
         }
         else{
             udp_Started = false;
-            if(xSemaphoreTake(xMutexData, pdMS_TO_TICKS(20))==pdTRUE){
+            if(timeout > 0)
+                timeout-- ;
+            if(xSemaphoreTake(xMutexData, pdMS_TO_TICKS(20))==pdTRUE && timeout == 0){
                 g_telemetry.wifi_connected = false;
                 xSemaphoreGive(xMutexData);
             }
