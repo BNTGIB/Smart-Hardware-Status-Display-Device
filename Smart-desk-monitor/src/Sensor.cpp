@@ -31,8 +31,8 @@ void vTaskSensorSample(void *pvParameters){
         // Chỉ cập nhật vào g_telemetry khi trạng thái đọc là ERROR_NONE (không nhiễu)
         if (dht.getStatus() == DHTesp::ERROR_NONE) {
             if (xSemaphoreTake(xMutexData, pdMS_TO_TICKS(20)) == pdTRUE) {
-                g_telemetry.temperature = newValues.temperature;
-                g_telemetry.humidity    = newValues.humidity;
+                g_telemetry.temperature = newValues.temperature + DHT_TEMPERATURE_OFFSET;
+                g_telemetry.humidity    = newValues.humidity + DHT_HUMIDITY_OFFSET;
                                     
                 xSemaphoreGive(xMutexData);
             }

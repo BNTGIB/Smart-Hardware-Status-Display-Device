@@ -14,6 +14,8 @@ constexpr uint8_t I2C_SDA_PIN = 8;
 constexpr uint8_t I2C_SCL_PIN = 9;
 
 constexpr uint8_t DHT_DATA_PIN = 4;
+constexpr float DHT_TEMPERATURE_OFFSET = -5.0f;
+constexpr float DHT_HUMIDITY_OFFSET = -5.0f;
 
 // SYSTEM CONFIGURATION
 constexpr float TEMP_ALARM_THRESHOLD = 35.0f;
