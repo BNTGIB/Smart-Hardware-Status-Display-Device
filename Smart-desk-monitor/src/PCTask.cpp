@@ -1,5 +1,6 @@
 #include "PCTask.h"
 #include "AppContext.h"
+#include "secrets.h"
 
 WiFiMulti wifiMulti;
 WiFiUDP   udp;
@@ -9,8 +10,8 @@ void vPCTaskReciver(void *parameter){
     WiFi.setSleep(false);
     WiFi.setTxPower(WIFI_POWER_8_5dBm);
 
-    wifiMulti.addAP("BDS Quang Vu", "kiet2007");
-    wifiMulti.addAP("Wifi Cot Nha", "uiterk20");
+    wifiMulti.addAP(WIFI_SSID_1, WIFI_PASS_1);
+    wifiMulti.addAP(WIFI_SSID_2, WIFI_PASS_2);
 
     // static bool udp_Started = false;
     char packet_buff[32];
