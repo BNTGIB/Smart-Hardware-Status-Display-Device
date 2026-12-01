@@ -22,7 +22,6 @@ void setup() {
     pinMode(PIN_ENCODER_SW, INPUT_PULLUP);
 
     pinMode(PIN_ALARM_BUZZER, OUTPUT);
-    pinMode(PIN_HEARTBEAT_LED, OUTPUT);
 
     xQueueInputEvent   = xQueueCreate(10, sizeof(InputEvent_t));
     xMutexData         = xSemaphoreCreateMutex();

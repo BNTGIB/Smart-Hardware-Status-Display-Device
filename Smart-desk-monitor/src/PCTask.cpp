@@ -15,7 +15,7 @@ void vPCTaskReciver(void *parameter){
 
     bool udp_Started = false;
     char packet_buff[32];
-    uint8_t timeout = 5;
+    uint8_t timeout = 50;
 
     for(;;){
         if(wifiMulti.run() == WL_CONNECTED){
@@ -23,7 +23,6 @@ void vPCTaskReciver(void *parameter){
                 udp.begin(NetConfig::UDP_PORT);
                 MDNS.begin(NetConfig::MDNS_HOST);
                 udp_Started = true;
-                timeout = 5;
 
                 if (xSemaphoreTake(xMutexSerial, pdMS_TO_TICKS(20)) == pdTRUE) {
                     Serial.printf("[WIFI] Da ket noi! IP: %s | Host: %s.local:%d\n",
@@ -38,6 +37,7 @@ void vPCTaskReciver(void *parameter){
 
             int packet_size = udp.parsePacket();
             if(packet_size > 0){
+                timeout = 50;
                 int len = udp.read(packet_buff, sizeof(packet_buff) - 1);
                 if(len>0){
                     packet_buff[len] = '\0'; // Kết thúc chuỗi chuẩn C
@@ -63,11 +63,20 @@ void vPCTaskReciver(void *parameter){
                     }
                 }
             }
+            else {
+                if (timeout > 0) {
+                    timeout--;
+                }
+                if (timeout == 0) {
+                    if (xSemaphoreTake(xMutexData, pdMS_TO_TICKS(20)) == pdTRUE) {
+                        g_telemetry.wifi_connected = false;
+                        xSemaphoreGive(xMutexData);
+                    }
+                }
+            }
         }
         else{
             udp_Started = false;
-            if(timeout > 0)
-                timeout-- ;
             if(xSemaphoreTake(xMutexData, pdMS_TO_TICKS(20))==pdTRUE && timeout == 0){
                 g_telemetry.wifi_connected = false;
                 xSemaphoreGive(xMutexData);
