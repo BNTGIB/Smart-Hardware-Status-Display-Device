@@ -18,10 +18,10 @@ constexpr float DHT_TEMPERATURE_OFFSET = -5.0f;
 constexpr float DHT_HUMIDITY_OFFSET = -5.0f;
 
 // SYSTEM CONFIGURATION
-constexpr float TEMP_ALARM_THRESHOLD = 35.0f;
+constexpr uint32_t GPU_TEMP_ALARM_THRESHOLD = 90;
 
 constexpr uint32_t SENSOR_PERIOD_MS = 2000;
-constexpr uint32_t PC_PERIOD_MS = 200;
+constexpr uint32_t PC_PERIOD_MS = 100;
 constexpr uint32_t UI_PERIOD_MS = 50;
 
 constexpr uint8_t Tab_Number = 4;

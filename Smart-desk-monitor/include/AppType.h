@@ -18,4 +18,5 @@ typedef struct {
     float    humidity;     // %
     uint32_t uptime_sec;   // s
     bool     wifi_connected;
+    bool     alarm_overheat;
 } SystemData_t;

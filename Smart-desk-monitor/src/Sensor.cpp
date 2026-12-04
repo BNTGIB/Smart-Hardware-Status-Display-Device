@@ -12,7 +12,7 @@ void initSensor() {
 
 void vTaskSensorSample(void *pvParameters){
     TickType_t xLastWakeTime = xTaskGetTickCount();
-    const TickType_t xPeriod = pdMS_TO_TICKS(2000);
+    const TickType_t xPeriod = pdMS_TO_TICKS(SENSOR_PERIOD_MS);
 
     for(;;){
         vTaskDelayUntil(&xLastWakeTime, xPeriod);

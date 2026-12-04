@@ -4,6 +4,7 @@
 #include "DisplayTask.h"
 #include "InputManager.h"
 #include "PCTask.h"
+#include "AlarmTask.h"
 
 
 void setup() {
@@ -35,6 +36,7 @@ void setup() {
     xTaskCreate(vTaskSensorSample, "SensorTask", 2048, NULL, 1, NULL);
     xTaskCreate(vTaskUIManager,     "UITask",     3072, NULL, 2, NULL);
     xTaskCreate(vPCTaskReciver, "WiFiUdpTask", 4096, NULL, 1, NULL);
+    xTaskCreate(vTaskAlarmMonitor, "AlarmTask", 2048, NULL, 3, NULL);
 }
 
 void loop() {

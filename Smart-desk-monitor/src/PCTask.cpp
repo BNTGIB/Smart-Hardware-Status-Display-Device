@@ -1,5 +1,6 @@
 #include "PCTask.h"
 #include "AppContext.h"
+#include "config.h"
 #include "secrets.h"
 
 WiFiMulti wifiMulti;
@@ -53,13 +54,25 @@ void vPCTaskReciver(void *parameter){
                             g_telemetry.gpu_temp = rx_gpu_temp;
                             g_telemetry.uptime_sec = millis()/1000;
                             g_telemetry.wifi_connected = true;
+
+                            if(g_telemetry.gpu_usage >= GPU_TEMP_ALARM_THRESHOLD){
+                                if(!g_telemetry.alarm_overheat){
+                                    g_telemetry.alarm_overheat = true;
+                                    xSemaphoreGive(xSemaphoreOverheat);
+                                }
+                            }
+                            else{
+                                g_telemetry.alarm_overheat = false;
+                            }
                             xSemaphoreGive(xMutexData);
                         }
                         if (xSemaphoreTake(xMutexSerial, pdMS_TO_TICKS(20)) == pdTRUE) {
                         Serial.printf("[WIFI] Da nhan goi tin! CPU: %hhu | RAM: %hhu| GPU:%hhu\n", rx_cpu, rx_ram, rx_gpu);
                         xSemaphoreGive(xMutexSerial);
                         }
-                        /// .... báo động CPU/GPU
+
+                        
+                        
                     }
                 }
             }
@@ -85,6 +98,6 @@ void vPCTaskReciver(void *parameter){
             continue;
         }
 
-        vTaskDelay(pdMS_TO_TICKS(100));
+        vTaskDelay(pdMS_TO_TICKS(PC_PERIOD_MS));
     }
 }

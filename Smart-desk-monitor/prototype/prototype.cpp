@@ -143,13 +143,8 @@ void vTaskAlarmMonitor(void *pvParameters) {
     for (;;) {
         // Task ngủ vô hạn (Block hoàn toàn, tốn 0% CPU) cho tới khi có ai Give Semaphore
         if (xSemaphoreTake(xSemaphoreOverheat, portMAX_DELAY) == pdTRUE) {
-            if (xSemaphoreTake(xMutexSerial, pdMS_TO_TICKS(10)) == pdTRUE) {
-                Serial.println(F(">>> [ALARM] PHÁT HIỆN QUÁ NHIỆT / QUÁ TẢI CPU! <<<"));
-                xSemaphoreGive(xMutexSerial);
-            }
-
             // Nháy LED cảnh báo 3 lần
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 5; i++) {
                 digitalWrite(PIN_ALARM_LED, HIGH);
                 vTaskDelay(pdMS_TO_TICKS(100));
                 digitalWrite(PIN_ALARM_LED, LOW);
