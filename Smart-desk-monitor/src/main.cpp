@@ -23,7 +23,7 @@ void setup() {
 
     pinMode(PIN_ALARM_BUZZER, OUTPUT);
 
-    xQueueInputEvent   = xQueueCreate(10, sizeof(InputEvent_t));
+    xQueueInputEvent   = xQueueCreate(3, sizeof(InputEvent_t));
     xMutexData         = xSemaphoreCreateMutex();
     xMutexSerial       = xSemaphoreCreateMutex();
     xSemaphoreOverheat = xSemaphoreCreateBinary();
