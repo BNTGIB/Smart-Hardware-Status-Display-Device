@@ -65,7 +65,7 @@ void vPCTaskReciver(void *parameter){
                             g_telemetry.uptime_sec = millis()/1000;
                             g_telemetry.wifi_connected = true;
 
-                            if(g_telemetry.gpu_usage >= GPU_TEMP_ALARM_THRESHOLD){
+                            if(g_telemetry.gpu_temp >= GPU_TEMP_ALARM_THRESHOLD){
                                 if(!g_telemetry.alarm_overheat){
                                     g_telemetry.alarm_overheat = true;
                                     xSemaphoreGive(xSemaphoreOverheat);
@@ -94,6 +94,7 @@ void vPCTaskReciver(void *parameter){
                 if (timeout == 0) {
                     if (xSemaphoreTake(xMutexData, pdMS_TO_TICKS(20)) == pdTRUE) {
                         g_telemetry.wifi_connected = false;
+                        g_telemetry.alarm_overheat = false;
                         History_Clear(g_telemetry.cpu_usage_history);
                         History_Clear(g_telemetry.gpu_usage_history);
                         xSemaphoreGive(xMutexData);
@@ -103,9 +104,11 @@ void vPCTaskReciver(void *parameter){
         }
         else{
             udp_Started = false;
-            if(xSemaphoreTake(xMutexData, pdMS_TO_TICKS(20))==pdTRUE && timeout == 0){
-                g_telemetry.wifi_connected = false;
-                xSemaphoreGive(xMutexData);
+            if(timeout == 0){
+                if(xSemaphoreTake(xMutexData, pdMS_TO_TICKS(20))==pdTRUE){
+                    g_telemetry.wifi_connected = false;
+                    xSemaphoreGive(xMutexData);
+                }
             }
             vTaskDelay(pdMS_TO_TICKS(1000));
             continue;

@@ -21,8 +21,6 @@ void vTaskSensorSample(void *pvParameters){
         if(isnan(newValues.humidity) || isnan(newValues.temperature)){
             if(xSemaphoreTake(xMutexSerial, pdMS_TO_TICKS(10)) == pdTRUE){
                 Serial.println(F("[DHT11] Lỗi đọc dữ liệu (NaN) - Bỏ qua chu kỳ này"));
-                newValues.humidity = 1;
-                newValues.temperature = 1;
                 xSemaphoreGive(xMutexSerial);
             }
             continue;
