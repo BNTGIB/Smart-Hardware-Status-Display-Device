@@ -92,12 +92,6 @@ void vTaskUIManager(void *pvParameters) {
             u8g2.drawLine(64, 15, 64, 50);
         }
         else if(Tab_index == 2){
-            u8g2.setFont(u8g2_font_helvB10_tr);
-            u8g2.drawStr(90, 14, "CPU");
-
-            drawHistoryChart(local_data.cpu_usage_history);
-        }
-        else if(Tab_index == 3){
             char buf[16];
             u8g2.setFont(u8g2_font_helvB12_tr);
             u8g2.drawStr(45, 20, "GPU");
@@ -110,7 +104,12 @@ void vTaskUIManager(void *pvParameters) {
             u8g2.drawStr(85, 45, buf);
 
             u8g2.drawLine(64, 25, 64, 50);
-            
+        }
+        else if(Tab_index == 3){
+            u8g2.setFont(u8g2_font_helvB10_tr);
+            u8g2.drawStr(90, 14, "CPU");
+
+            drawHistoryChart(local_data.cpu_usage_history);
         }
         else if(Tab_index == 4){
             u8g2.setFont(u8g2_font_helvB10_tr);
