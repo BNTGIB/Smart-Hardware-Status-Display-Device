@@ -25,3 +25,4 @@ constexpr uint32_t PC_PERIOD_MS = 100;
 constexpr uint32_t UI_PERIOD_MS = 50;
 
 constexpr uint8_t Tab_Number = 4;
+constexpr uint8_t History_buffer_LEN = 30;

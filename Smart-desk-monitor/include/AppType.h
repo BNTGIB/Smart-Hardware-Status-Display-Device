@@ -10,6 +10,12 @@ typedef enum {
 } InputEvent_t;
 
 typedef struct {
+    uint8_t data[History_buffer_LEN];
+    uint8_t head_index;
+    uint8_t data_count;
+} History_t;
+
+typedef struct {
     uint8_t  cpu_usage;    // %
     uint8_t  ram_usage;    // %
     uint8_t  gpu_usage;
@@ -19,4 +25,7 @@ typedef struct {
     uint32_t uptime_sec;   // s
     bool     wifi_connected;
     bool     alarm_overheat;
+    
+    History_t cpu_usage_history;
+    History_t gpu_usage_history;
 } SystemData_t;

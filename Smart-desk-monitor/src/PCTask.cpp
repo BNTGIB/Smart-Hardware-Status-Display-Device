@@ -6,6 +6,20 @@
 WiFiMulti wifiMulti;
 WiFiUDP   udp;
 
+// History Function
+void History_AddData(History_t &h, uint8_t newdata){
+    h.data[h.head_index] = newdata;
+    h.head_index = (h.head_index + 1) % History_buffer_LEN;
+    h.data_count += h.data_count < History_buffer_LEN;
+    
+}
+uint8_t History_At(History_t &h, uint8_t index){
+    uint8_t start_index = h.data_count < History_buffer_LEN ? 0 : h.head_index;
+    return h.data[(start_index + index) % History_buffer_LEN];
+}
+void History_Clear(History_t &h){ h = {}; }
+
+
 void vPCTaskReciver(void *parameter){
     WiFi.mode(WIFI_STA);
     WiFi.setSleep(false);
@@ -64,15 +78,16 @@ void vPCTaskReciver(void *parameter){
                             else{
                                 g_telemetry.alarm_overheat = false;
                             }
+
+                            History_AddData(g_telemetry.cpu_usage_history, rx_cpu);
+                            History_AddData(g_telemetry.gpu_usage_history, rx_gpu);
+                            
                             xSemaphoreGive(xMutexData);
                         }
                         if (xSemaphoreTake(xMutexSerial, pdMS_TO_TICKS(20)) == pdTRUE) {
                         Serial.printf("[WIFI] Da nhan goi tin! CPU: %hhu | RAM: %hhu| GPU:%hhu\n", rx_cpu, rx_ram, rx_gpu);
                         xSemaphoreGive(xMutexSerial);
                         }
-
-                        
-                        
                     }
                 }
             }
