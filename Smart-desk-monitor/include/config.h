@@ -24,5 +24,5 @@ constexpr uint32_t SENSOR_PERIOD_MS = 2000;
 constexpr uint32_t PC_PERIOD_MS = 100;
 constexpr uint32_t UI_PERIOD_MS = 50;
 
-constexpr uint8_t Tab_Number = 4;
-constexpr uint8_t History_buffer_LEN = 30;
+constexpr uint8_t Tab_Number = 5;
+constexpr uint8_t History_buffer_LEN = 20;

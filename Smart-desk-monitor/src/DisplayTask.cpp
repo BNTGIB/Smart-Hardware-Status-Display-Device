@@ -71,62 +71,83 @@ void vTaskUIManager(void *pvParameters) {
             snprintf(buf, sizeof(buf), "%.1f%%", local_data.humidity);
             u8g2.drawStr(80, 50, buf);
         }
+        else if(!local_data.wifi_connected){
+            u8g2.drawXBMP(39, 5, 51, 51, NoInternet_bits);
+        }
         else if(Tab_index == 1){
-            if(g_telemetry.wifi_connected){
-                char buf[16];
-                u8g2.setFont(u8g2_font_helvB10_tr);
+            char buf[16];
+            u8g2.setFont(u8g2_font_helvB10_tr);
 
-                u8g2.drawStr(14, 21, "CPU");
-                u8g2.drawStr(84, 21, "RAM");
+            u8g2.drawStr(14, 21, "CPU");
+            u8g2.drawStr(84, 21, "RAM");
 
-                u8g2.setFont(u8g2_font_helvB12_tr);
+            u8g2.setFont(u8g2_font_helvB12_tr);
 
-                snprintf(buf, sizeof(buf), "%d%%", local_data.cpu_usage);
-                u8g2.drawStr(16, 45, buf);
+            snprintf(buf, sizeof(buf), "%d%%", local_data.cpu_usage);
+            u8g2.drawStr(16, 45, buf);
 
-                snprintf(buf, sizeof(buf), "%d%%", local_data.ram_usage);
-                u8g2.drawStr(86, 45, buf);
+            snprintf(buf, sizeof(buf), "%d%%", local_data.ram_usage);
+            u8g2.drawStr(86, 45, buf);
 
-                u8g2.drawLine(64, 15, 64, 50);
-            }
-            else{
-                u8g2.drawXBMP(39, 5, 51, 51, NoInternet_bits);
-            }
+            u8g2.drawLine(64, 15, 64, 50);
         }
         else if(Tab_index == 2){
-            if(g_telemetry.wifi_connected){
-                char buf[16];
-                u8g2.setFont(u8g2_font_helvB12_tr);
-                u8g2.drawStr(45, 20, "GPU");
-            
-                u8g2.setFont(u8g2_font_helvB12_tr);
-                snprintf(buf, sizeof(buf), "%d%%", local_data.gpu_usage);
-                u8g2.drawStr(15, 45, buf);
+            u8g2.setFont(u8g2_font_helvB10_tr);
+            u8g2.drawStr(90, 14, "CPU");
 
-                snprintf(buf, sizeof(buf), "%d C", local_data.gpu_temp);
-                u8g2.drawStr(85, 45, buf);
-
-                u8g2.drawLine(64, 25, 64, 50);
-            }
-            else{
-                u8g2.drawXBMP(39, 5, 51, 51, NoInternet_bits);
-            }
+            drawHistoryChart(local_data.cpu_usage_history);
         }
         else if(Tab_index == 3){
-            u8g2.drawXBMP(45, 10, 38, 38, like_icon_bits);
+            char buf[16];
+            u8g2.setFont(u8g2_font_helvB12_tr);
+            u8g2.drawStr(45, 20, "GPU");
+            
+            u8g2.setFont(u8g2_font_helvB12_tr);
+            snprintf(buf, sizeof(buf), "%d%%", local_data.gpu_usage);
+            u8g2.drawStr(15, 45, buf);
+
+            snprintf(buf, sizeof(buf), "%d C", local_data.gpu_temp);
+            u8g2.drawStr(85, 45, buf);
+
+            u8g2.drawLine(64, 25, 64, 50);
+            
+        }
+        else if(Tab_index == 4){
+            u8g2.setFont(u8g2_font_helvB10_tr);
+            u8g2.drawStr(90, 14, "GPU");
+
+            drawHistoryChart(local_data.gpu_usage_history);
         }
 
 
-        for (int i = 0; i < Tab_Number && Tab_index<4; i++) {
-            if (i == Tab_index) u8g2.drawDisc(52 + i * 8, 60, 2); // Chấm đặc
-            else u8g2.drawCircle(52 + i * 8, 60, 2);                // Vòng tròn rỗng
+        for (int i = 0; i < Tab_Number && Tab_index < Tab_Number; i++) {
+            if (i == Tab_index) u8g2.drawDisc(48 + i * 8, 60, 2); // Chấm đặc
+            else u8g2.drawCircle(48 + i * 8, 60, 2);                // Vòng tròn rỗng
         }
-        
         
         // 4. BẮN TOÀN BỘ 1KB TỪ RAM XUỐNG MÀN HÌNH VẬT LÝ QUA I2C
         u8g2.sendBuffer();
 
         // Chu kỳ quét khung hình (~20 FPS)
         vTaskDelay(pdMS_TO_TICKS(UI_PERIOD_MS));
+    }
+}
+
+uint8_t History_At(History_t &h, uint8_t index){
+    uint8_t start_index = h.data_count < History_buffer_LEN ? 0 : h.head_index;
+    return h.data[(start_index + index) % History_buffer_LEN];
+}
+void drawHistoryChart(History_t h){
+    uint8_t XstartPixel = 4;
+    uint8_t spaceBetween2Point = 6;
+
+    uint8_t YlowestPixel = 50;
+    uint8_t Yheight = 40;
+
+    for(uint8_t i = 1; i < h.data_count; i++){
+        u8g2.drawLine(  XstartPixel + (i-1)*spaceBetween2Point, 
+                        YlowestPixel - ((History_At(h, i-1)/100.0) * Yheight),
+                        XstartPixel + (i)*spaceBetween2Point, 
+                        YlowestPixel - ((History_At(h, i)/100.0) * Yheight) );
     }
 }

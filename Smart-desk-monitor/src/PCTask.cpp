@@ -1,6 +1,5 @@
 #include "PCTask.h"
-#include "AppContext.h"
-#include "config.h"
+
 #include "secrets.h"
 
 WiFiMulti wifiMulti;
@@ -13,10 +12,7 @@ void History_AddData(History_t &h, uint8_t newdata){
     h.data_count += h.data_count < History_buffer_LEN;
     
 }
-uint8_t History_At(History_t &h, uint8_t index){
-    uint8_t start_index = h.data_count < History_buffer_LEN ? 0 : h.head_index;
-    return h.data[(start_index + index) % History_buffer_LEN];
-}
+
 void History_Clear(History_t &h){ h = {}; }
 
 
@@ -81,7 +77,7 @@ void vPCTaskReciver(void *parameter){
 
                             History_AddData(g_telemetry.cpu_usage_history, rx_cpu);
                             History_AddData(g_telemetry.gpu_usage_history, rx_gpu);
-                            
+
                             xSemaphoreGive(xMutexData);
                         }
                         if (xSemaphoreTake(xMutexSerial, pdMS_TO_TICKS(20)) == pdTRUE) {
@@ -98,6 +94,8 @@ void vPCTaskReciver(void *parameter){
                 if (timeout == 0) {
                     if (xSemaphoreTake(xMutexData, pdMS_TO_TICKS(20)) == pdTRUE) {
                         g_telemetry.wifi_connected = false;
+                        History_Clear(g_telemetry.cpu_usage_history);
+                        History_Clear(g_telemetry.gpu_usage_history);
                         xSemaphoreGive(xMutexData);
                     }
                 }

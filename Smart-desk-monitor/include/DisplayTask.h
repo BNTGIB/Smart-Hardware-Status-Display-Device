@@ -12,3 +12,7 @@ extern unsigned char humidity_bits[];   // Humidity Icon
 extern bool notification;
 
 void vTaskUIManager(void *pvParameters);
+
+void drawHistoryChart(History_t h);
+uint8_t History_At(History_t &h, uint8_t index);
+void History_Clear(History_t &h);

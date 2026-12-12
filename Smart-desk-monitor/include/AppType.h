@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <config.h>
 
 typedef enum {
     EVENT_NONE = 0,
@@ -25,7 +26,7 @@ typedef struct {
     uint32_t uptime_sec;   // s
     bool     wifi_connected;
     bool     alarm_overheat;
-    
+
     History_t cpu_usage_history;
     History_t gpu_usage_history;
 } SystemData_t;
